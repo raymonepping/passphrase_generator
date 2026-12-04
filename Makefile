@@ -1,20 +1,34 @@
-.DEFAULT_GOAL := build
+.DEFAULT_GOAL := help
 
-PREFIX := passprhasege-
-IMAGE := $(PREFIX)demo:local
-CONTAINER := $(PREFIX)demo-run
+BIN_DIR ?= $(HOME)/.local/bin
+COMMANDS := generate generate_passphrase
 
-.PHONY: check build run clean
+.PHONY: help install uninstall
 
-check: ## Verify the Podman CLI is installed
-	@command -v podman >/dev/null 2>&1 || { echo "podman is required" >&2; exit 1; }
-	@podman --version
+help: ## Show available commands
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "%-12s %s\n", $$1, $$2}'
 
-build: check ## Build this project's Containerfile
-	@podman build --tag "$(IMAGE)" --file Containerfile .
+install: ## Install generate_passphrase and its generate alias in ~/.local/bin
+	@mkdir -p "$(BIN_DIR)"
+	@chmod +x generate
+	@chmod +x generate_passphrase
+	@set -e; for command in $(COMMANDS); do \
+		link="$(BIN_DIR)/$$command"; target="$(CURDIR)/$$command"; \
+		if [ -L "$$link" ] && [ "$$(readlink "$$link")" = "$$target" ]; then \
+			echo "Already installed: $$link"; \
+		elif [ -e "$$link" ]; then \
+			echo "Refusing to overwrite existing path: $$link" >&2; exit 1; \
+		else \
+			ln -s "$$target" "$$link"; echo "Installed $$link"; \
+		fi; \
+	done
 
-run: build ## Run the demo container and remove it when it exits
-	@podman run --rm --name "$(CONTAINER)" "$(IMAGE)"
-
-clean: ## Remove only this project's generated image
-	@podman image rm "$(IMAGE)"
+uninstall: ## Remove the project's command symlinks from ~/.local/bin
+	@for command in $(COMMANDS); do \
+		link="$(BIN_DIR)/$$command"; target="$(CURDIR)/$$command"; \
+		if [ -L "$$link" ] && [ "$$(readlink "$$link")" = "$$target" ]; then \
+			rm "$$link"; echo "Removed $$link"; \
+		else \
+			echo "No project symlink to remove at $$link"; \
+		fi; \
+	done

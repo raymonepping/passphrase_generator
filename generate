@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+'use strict';
+
+const { parseArgs } = require('./lib/arguments');
+const { createPassphrase } = require('./lib/generator');
+const { copyToClipboard } = require('./lib/clipboard');
+const { help } = require('./lib/help');
+const { status, error } = require('./lib/terminal');
+const { version } = require('./lib/version');
+
+async function main() {
+  try {
+    const options = parseArgs(process.argv.slice(2));
+    if (options.help) {
+      process.stdout.write(help());
+      return;
+    }
+    if (options.version) {
+      process.stdout.write(`generate_passphrase ${version}\n`);
+      return;
+    }
+    const secret = createPassphrase(options.length, options);
+    if (options.print) {
+      process.stdout.write(`${secret}\n`);
+      return;
+    }
+    await copyToClipboard(secret);
+    status(`Copied a ${options.length}-character passphrase to the clipboard.`);
+  } catch (err) {
+    error(err.message);
+    process.exitCode = 1;
+  }
+}
+
+main();
