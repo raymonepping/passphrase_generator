@@ -50,9 +50,17 @@ The generated secret is never printed in clipboard mode; only a status message i
 - `lib/help.js` provides usage documentation.
 - `Formula/generate-passphrase.rb` packages the CLI for Homebrew and exposes `generate_passphrase` plus the `generate` alias.
 
+## Test
+
+```sh
+make test
+```
+
+The tests use a stand-in clipboard, so yours stays as it is.
+
 ## Homebrew
 
-After the `v1.0.0` release is published, install it with:
+Install it from the tap:
 
 ```sh
 brew install raymonepping/tap/generate-passphrase

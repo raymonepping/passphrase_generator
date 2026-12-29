@@ -21,6 +21,11 @@ async function main() {
     }
     const secret = createPassphrase(options.length, options);
     if (options.print) {
+      // Without this, a reader that stops early (`| true`) ends in a stack trace.
+      process.stdout.once('error', (err) => {
+        error(`Could not write the passphrase: ${err.message}`);
+        process.exitCode = 1;
+      });
       process.stdout.write(`${secret}\n`);
       return;
     }
