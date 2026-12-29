@@ -1,8 +1,8 @@
 class GeneratePassphrase < Formula
   desc "Generate cryptographically random passphrases and copy them to the clipboard"
   homepage "https://github.com/raymonepping/passphrase_generator"
-  url "https://github.com/raymonepping/passphrase_generator/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "1c86b7eb00fdb8ced297a9e5a97a311ec3e5399dc2c23dcc41b05df3ca83af68"
+  url "https://github.com/raymonepping/passphrase_generator/archive/refs/tags/v1.0.1.tar.gz"
+  sha256 "9434423006bc6eb7f989183dbbccd8cffc9c90178de7288b562c334b74eb3429"
   license "GPL-3.0-only"
 
   depends_on "node"
